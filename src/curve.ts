@@ -14,7 +14,7 @@
  */
 
 import { type KeyPair, NKeysError, NKeysErrorCode } from "./nkeys.ts";
-import nacl from "./nacl.ts";
+import { box, boxOpen, randomBytes, x25519PublicKey } from "./crypto.ts";
 import { Codec } from "./codec.ts";
 import { Prefix } from "./nkeys.ts";
 import { base32 } from "./base32.ts";
@@ -52,7 +52,7 @@ export class CurveKP implements KeyPair {
     if (!this.seed) {
       throw new NKeysError(NKeysErrorCode.ClearedPair);
     }
-    const pub = nacl.scalarMult.base(this.seed);
+    const pub = x25519PublicKey(this.seed);
     const buf = Codec.encode(Prefix.Curve, pub);
     return new TextDecoder().decode(buf);
   }
@@ -101,7 +101,7 @@ export class CurveKP implements KeyPair {
       throw new NKeysError(NKeysErrorCode.ClearedPair);
     }
     if (!nonce) {
-      nonce = nacl.randomBytes(curveNonceLen);
+      nonce = randomBytes(curveNonceLen);
     }
     const pub = this.decodePubCurveKey(recipient);
 
@@ -111,7 +111,11 @@ export class CurveKP implements KeyPair {
     out.set(nonce, XKeyVersionV1.length);
 
     // this is only the encoded payload
-    const encrypted = nacl.box(message, nonce, pub, this.seed);
+    const encrypted = box(message, nonce, pub, this.seed);
+    if (!encrypted) {
+      // a low order recipient key gives no shared secret
+      throw new NKeysError(NKeysErrorCode.InvalidRecipient);
+    }
     // the full message is the header+nonce+encrypted
     const fullMessage = new Uint8Array(out.length + encrypted.length);
     fullMessage.set(out);
@@ -141,6 +145,6 @@ export class CurveKP implements KeyPair {
     // stripe the nonce
     message = message.slice(curveNonceLen);
 
-    return nacl.box.open(message, nonce, pub, this.seed);
+    return boxOpen(message, nonce, pub, this.seed);
   }
 }

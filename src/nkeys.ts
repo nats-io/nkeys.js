@@ -16,18 +16,17 @@ import { KP } from "./kp.ts";
 import { PublicKey } from "./public.ts";
 import { Codec } from "./codec.ts";
 import { curveKeyLen, CurveKP } from "./curve.ts";
-import nacl from "./nacl.ts";
+import { randomBytes } from "./crypto.ts";
 
 /**
  * @ignore
  */
 export function createPair(prefix: Prefix): KeyPair {
   const len = prefix === Prefix.Curve ? curveKeyLen : 32;
-  const rawSeed = nacl.randomBytes(len);
-  const str = Codec.encodeSeed(prefix, new Uint8Array(rawSeed));
+  const rawSeed = randomBytes(len);
   return prefix === Prefix.Curve
-    ? new CurveKP(new Uint8Array(rawSeed))
-    : new KP(str);
+    ? new CurveKP(rawSeed)
+    : new KP(Codec.encodeSeed(prefix, rawSeed));
 }
 
 /**

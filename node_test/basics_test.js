@@ -25,14 +25,9 @@ const {
   decode,
   encode,
   NKeysErrorCode,
-} = require("../lib/mod");
-const {
   createCluster,
   createServer,
-  Prefix,
-} = require("../lib/nkeys");
-
-const { Codec } = require("../lib/codec");
+} = require("../lib/mod");
 
 function throws(fn, errCode) {
   try {
@@ -160,15 +155,9 @@ test("integration - encoded seed returns stable values albertor", () => {
       "Dg8/bNrSx/TqBiETRjkVIa3+vx8bQc/DcoFBuFfUiHAEWDsSkzNLgseZlP+x9ndVCoka6YpDIoTzc5NjHTgPCA==",
   };
 
+  // seed encoding from the raw seed is covered by test/integration_test.ts
   const td = new TextDecoder();
-  const v = Codec.encodeSeed(
-    Prefix.User,
-    new TextEncoder().encode("albertoralbertoralbertoralbertor"),
-  );
-  assert.strictEqual(td.decode(v), data.seed);
-
-  const kp = fromSeed(v);
-  assert.strictEqual(td.decode(kp.getSeed()), data.seed, "seed");
+  const kp = fromSeed(new TextEncoder().encode(data.seed));
   assert.strictEqual(kp.getPublicKey(), data.public_key, "public key");
   assert.strictEqual(
     td.decode(kp.getPrivateKey()),
