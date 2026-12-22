@@ -32,6 +32,9 @@
   },
   "imports": {
     "@std/assert": "jsr:@std/assert@^1.0.19",
+    "@noble/ciphers": "npm:@noble/ciphers@2.4.0",
+    "@noble/curves": "npm:@noble/curves@2.4.0",
+    "@noble/hashes": "npm:@noble/hashes@2.4.0",
     "tweetnacl": "npm:tweetnacl@1.0.3"
   },
   "nodeModulesDir": "auto"

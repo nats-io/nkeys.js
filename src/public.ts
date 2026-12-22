@@ -15,7 +15,7 @@
 
 import { Codec } from "./codec.ts";
 import { type KeyPair, NKeysError, NKeysErrorCode } from "./nkeys.ts";
-import nacl from "./nacl.ts";
+import { ed25519Verify } from "./crypto.ts";
 
 /**
  * @ignore
@@ -60,7 +60,7 @@ export class PublicKey implements KeyPair {
       throw new NKeysError(NKeysErrorCode.ClearedPair);
     }
     const buf = Codec._decode(this.publicKey);
-    return nacl.sign.detached.verify(input, sig, buf.slice(1));
+    return ed25519Verify(input, sig, buf.slice(1));
   }
 
   clear(): void {

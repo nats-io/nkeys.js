@@ -30,7 +30,7 @@
     "real-clean": "npm run clean && rm -Rf node_modules",
     "fmt": "deno fmt src/ examples/ modules/ test/ node_test/",
     "generate": "deno run -A bin/generate_version.ts && deno fmt",
-    "stage": "npm run generate && tsc && npm run build-esm",
+    "stage": "npm run generate && npm run build-cjs && npm run build-esm && npm run check-dts",
     "prepare": "npm run clean && npm run stage",
     "test-node": "cd node_test; node --test",
     "test-deno": "deno test -A test",
@@ -39,10 +39,12 @@
     "bump-qualifier": "npm version prerelease --no-commit-hooks --no-git-tag-version",
     "bump-release": "npm version patch --no-commit-hooks --no-git-tag-version",
     "check-package": "deno run --allow-all bin/check-bundle-version.ts",
-    "build-esm": "tsc -p tsconfig.esm.json && node -e \"require('fs').writeFileSync('lib/esm/package.json', JSON.stringify({type: 'module', sideEffects: false}) + '\\n')\""
+    "build-esm": "tsc -p tsconfig.esm.json && node -e \"require('fs').writeFileSync('lib/esm/package.json', JSON.stringify({type: 'module', sideEffects: false}) + '\\n')\"",
+    "build-cjs": "tsc --emitDeclarationOnly && esbuild src/mod.ts --bundle --format=cjs --platform=neutral --sourcemap --sources-content=false --log-level=warning --outfile=lib/mod.js",
+    "check-dts": "deno run --allow-read bin/check-dts.ts lib"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "repository": {
     "type": "git",
@@ -56,10 +58,13 @@
   "author": "The NATS Authors",
   "license": "Apache-2.0",
   "dependencies": {
-    "tweetnacl": "^1.0.3"
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "esbuild": "0.28.2",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3"
   }

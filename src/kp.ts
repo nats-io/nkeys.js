@@ -15,7 +15,12 @@
 
 import { Codec } from "./codec.ts";
 import { type KeyPair, NKeysError, NKeysErrorCode, Prefix } from "./nkeys.ts";
-import nacl from "./nacl.ts";
+import {
+  ed25519PublicKey,
+  ed25519SecretKey,
+  ed25519Sign,
+  ed25519Verify,
+} from "./crypto.ts";
 
 /**
  * @ignore
@@ -46,33 +51,20 @@ export class KP implements KeyPair {
       throw new NKeysError(NKeysErrorCode.ClearedPair);
     }
     const sd = Codec.decodeSeed(this.seed);
-    const kp = nacl.sign.keyPair.fromSeed(this.getRawSeed());
-    const buf = Codec.encode(sd.prefix, kp.publicKey);
+    const buf = Codec.encode(sd.prefix, ed25519PublicKey(sd.buf));
     return new TextDecoder().decode(buf);
   }
 
   getPrivateKey(): Uint8Array {
-    if (!this.seed) {
-      throw new NKeysError(NKeysErrorCode.ClearedPair);
-    }
-    const kp = nacl.sign.keyPair.fromSeed(this.getRawSeed());
-    return Codec.encode(Prefix.Private, kp.secretKey);
+    return Codec.encode(Prefix.Private, ed25519SecretKey(this.getRawSeed()));
   }
 
   sign(input: Uint8Array): Uint8Array {
-    if (!this.seed) {
-      throw new NKeysError(NKeysErrorCode.ClearedPair);
-    }
-    const kp = nacl.sign.keyPair.fromSeed(this.getRawSeed());
-    return nacl.sign.detached(input, kp.secretKey);
+    return ed25519Sign(input, this.getRawSeed());
   }
 
   verify(input: Uint8Array, sig: Uint8Array): boolean {
-    if (!this.seed) {
-      throw new NKeysError(NKeysErrorCode.ClearedPair);
-    }
-    const kp = nacl.sign.keyPair.fromSeed(this.getRawSeed());
-    return nacl.sign.detached.verify(input, sig, kp.publicKey);
+    return ed25519Verify(input, sig, ed25519PublicKey(this.getRawSeed()));
   }
 
   clear(): void {
